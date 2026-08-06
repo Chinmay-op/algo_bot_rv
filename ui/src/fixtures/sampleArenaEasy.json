@@ -1,0 +1,25 @@
+{
+  "id": "fixture-easy-001",
+  "arenaType": "maze",
+  "difficulty": "easy",
+  "dimensions": { "rows": 6, "cols": 6 },
+  "cellSize": 32,
+  "start": { "row": 0, "col": 0 },
+  "goal": { "row": 5, "col": 5 },
+  "grid": [
+    [0, 0, 1, 0, 0, 0],
+    [1, 0, 1, 0, 1, 0],
+    [0, 0, 0, 0, 1, 0],
+    [0, 1, 1, 1, 1, 0],
+    [0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 0]
+  ],
+  "obstacles": [],
+  "metadata": {
+    "generatedFromPrompt": "fixture — easy maze",
+    "theme": "maze",
+    "seed": 1,
+    "createdAt": "2026-08-06T10:00:00Z",
+    "source": "fallback"
+  }
+}

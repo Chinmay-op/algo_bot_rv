@@ -1,59 +1,71 @@
-# Track A — Logic & Intelligence
-### Owner: Chinmay · Time budget: ~60 minutes · No React
+# Track B — Interface & Experience
+### Owner: Fibanshu · Time budget: ~60 minutes · React + CSS only
 
 ---
 
 ## 1. What you're building
 
-Two pure-JavaScript capabilities, callable from Node or a scratch script —
-no browser, no React, the whole time:
+The entire visible app: prompt input, arena rendering, algorithm/strategy
+selection UI, robot animation, controls, and stats — all built and testable
+against **fixture JSON** (given to you below) so you never have to wait on
+Chinmay's real generator or AI calls to make progress.
 
-1. **`arena` generator + validator** — turn a prompt + difficulty into a
-   schema-valid, guaranteed-solvable 2D grid (with an offline fallback so the
-   app never breaks if the AI call fails).
-2. **`simulationEngine`** — turn an `arena` + a chosen `strategy` (built-in
-   algorithm, or an AI-interpreted natural-language rule set) into a
-   `SimulationTrace` — the complete, pre-computed record of the robot's path.
+You will never write pathfinding logic or call an AI provider directly.
+Everything you render is either:
+- an `arena` JSON object (draw it), or
+- a `SimulationTrace` JSON object (play it back, step by step).
 
-You will never touch `components/`, CSS, or animation. Fibanshu's UI only
-ever consumes the `SimulationTrace` object you produce — it doesn't know or
-care how you got there.
+You don't need to know how either object was produced.
 
 ## 2. Why this matters (context, not your job to build)
 
-The workshop's point is to show that a prompt can generate not just text,
-but a structured environment (the arena) *and* executable behavior (the
-strategy) — both live, both visibly connected to what's on screen. Your half
-is the "intelligence": everything that decides where the robot goes.
+The workshop's point is to show a prompt generating both a structured
+environment *and* executable behavior, live, visibly connected to what's on
+screen. Your half is that visible connection — if the arena or the robot's
+movement don't clearly track what was typed or picked, the demo doesn't land,
+regardless of how good Chinmay's engine is underneath.
 
 ## 3. Your folder ownership
 
 ```
 src/
-├── services/
-│   ├── aiService.js         # generateArena(), interpretStrategy()
-│   └── mockGenerator.js     # deterministic fallback + Fibanshu's dev fixture source
-├── engine/
-│   ├── simulationEngine.js  # single entry point: run(arena, strategy)
-│   ├── strategyInterpreter.js
-│   └── algorithms/
-│       ├── bfs.js
-│       └── dfs.js           # (A*, Dijkstra: stretch goal, see TASKS.md)
-├── schema/
-│   ├── arenaSchema.js
-│   └── strategySchema.js
+├── App.jsx                       # thin composition root — shared touch point at integration, not now
+├── context/
+│   └── SimulationContext.jsx     # state + reducer (Section 5 below)
+├── components/
+│   ├── prompt/
+│   │   ├── PromptInput.jsx
+│   │   └── DifficultySelector.jsx
+│   ├── strategy/
+│   │   ├── AlgorithmSelector.jsx
+│   │   └── CustomStrategyInput.jsx
+│   ├── arena/
+│   │   ├── ArenaRenderer.jsx
+│   │   └── RobotSprite.jsx
+│   ├── controls/
+│   │   └── SimulationControls.jsx
+│   ├── stats/
+│   │   └── StatsPanel.jsx
+│   └── shared/
+│       ├── ErrorBanner.jsx
+│       └── LoadingIndicator.jsx
+├── config/
+│   └── algorithmCatalog.js       # explanation/best-for/why text — static data, single source for AlgorithmSelector
 └── fixtures/
-    ├── sampleArenaEasy.json # you create this — see TASKS.md, exact content given
-    └── sampleTrace.json     # you create this — see TASKS.md, exact content given
+    ├── sampleArenaEasy.json      # you create this — see TASKS.md, exact content given
+    └── sampleTrace.json          # you create this — see TASKS.md, exact content given
+├── styles/
+│   ├── global.css
+│   └── arena.css
 ```
 
-Never edit anything under `components/`, `context/`, or `styles/` — that's
-Fibanshu's. The only file you might both eventually touch is `App.jsx`, and
+Never edit anything under `services/`, `engine/`, or `schema/` — that's
+Chinmay's. The only file you might both eventually touch is `App.jsx`, and
 only during the joint integration step (see `INTEGRATION-GUIDE.md`), not now.
 
 ## 4. Data contracts (memorize these — this is the entire seam)
 
-### 4.1 Arena JSON (your output → Fibanshu's input)
+### 4.1 Arena JSON (Chinmay's output → your input)
 
 ```json
 {
@@ -76,53 +88,36 @@ only during the joint integration step (see `INTEGRATION-GUIDE.md`), not now.
 }
 ```
 
-**Grid cell codes** (extensible — new codes are additive, never redefine
-existing ones): `0` = open path, `1` = wall, `2` = obstacle (theme-specific,
-decorative/blocking).
+**Grid cell codes:** `0` = open path, `1` = wall, `2` = obstacle
+(theme-specific — style it per `arenaType`, e.g. a shelf icon for warehouse).
+You can trust this object is always valid and always solvable by the time
+you receive it — Chinmay's schema layer guarantees that. You never need to
+defend against a broken grid.
 
-**Validation rules you must enforce in `arenaSchema.js`:**
-1. `dimensions.rows/cols` must match the `grid` array's actual shape exactly.
-2. `start` and `goal` must be in-bounds and sit on an open (`0`) cell.
-3. **Connectivity check:** run a BFS from `start` to `goal`. If no path
-   exists, reject the arena and regenerate via `mockGenerator.js` — the user
-   must never see a broken/unsolvable arena.
-4. Difficulty bounds size: Easy ≤ 8×8, Medium 10×10–14×14, Hard 16×16–20×20.
-
-### 4.2 Strategy JSON (custom-strategy output — yours; built-in strategy — Fibanshu sets it directly from a UI click, no AI call)
+### 4.2 Strategy JSON (what you send when the user submits a custom rule)
 
 ```json
 {
   "type": "built-in | custom",
   "algorithm": "bfs | dfs | astar | dijkstra",
   "description": "Always keep your left hand on the wall",
-  "rules": [
-    { "priority": 1, "condition": "wall_on_left_is_open", "action": "turn_left" },
-    { "priority": 2, "condition": "front_is_open", "action": "move_forward" },
-    { "priority": 3, "condition": "default", "action": "turn_right" }
-  ],
+  "rules": [ { "priority": 1, "condition": "wall_on_left_is_open", "action": "turn_left" } ],
   "valid": true,
   "validationMessage": null
 }
 ```
 
-If `valid: false`, `validationMessage` must be a short, specific,
-plain-language explanation of exactly what's ambiguous or contradictory
-(e.g., "Rule 2 and Rule 4 conflict at a dead end — which should take
-priority?"). Never guess or silently resolve a conflict. When `valid: false`,
-the simulation must not run — Fibanshu's UI will show your message and let
-the user retry.
+For a **built-in** selection, you construct this object yourself directly
+from the card the user clicked — `{ type: 'built-in', algorithm: 'bfs' }` —
+no AI call needed, no waiting. For a **custom** strategy, you send the raw
+text to Chinmay's `interpretStrategy()` and get this full object back. If
+`valid: false`, show `validationMessage` inline and do not proceed to
+simulation — let the user edit and resubmit.
 
-**Allowed conditions:** `wall_on_left_is_open`, `wall_on_right_is_open`,
-`front_is_open`, `front_is_goal`, `cell_visited`, `dead_end`, `default`.
-**Allowed actions:** `move_forward`, `turn_left`, `turn_right`,
-`turn_around`, `move_to_unvisited_neighbor`, `backtrack`.
-`strategySchema.js` must reject anything outside this list.
+### 4.3 SimulationTrace (Chinmay's output → your animation input)
 
-### 4.3 SimulationTrace (your output → Fibanshu's animation layer)
-
-This is the **only** object Fibanshu's animation code ever sees. It never
-sees raw algorithm internals — not your grid-traversal state, not your
-priority queue, nothing.
+This is the **only** object your animation code ever consumes. Don't reach
+into any other data structure to animate the robot.
 
 ```json
 {
@@ -140,79 +135,69 @@ priority queue, nothing.
 }
 ```
 
-## 5. AI prompt specs (use verbatim as your system prompts)
+## 5. State shape (your `SimulationContext`, React Context + `useReducer`)
 
-### 5.1 Arena generation
+```js
+{
+  // Input state
+  prompt: '',
+  difficulty: 'medium',           // 'easy' | 'medium' | 'hard'
 
-```
-You generate a 2D grid arena for a navigation simulation as STRICT JSON
-matching this schema exactly: {paste the 4.1 schema above}.
+  // Generation state
+  arena: null,                    // arena JSON (4.1) or null
+  arenaStatus: 'idle',            // 'idle' | 'loading' | 'ready' | 'error'
+  arenaError: null,
 
-Rules:
-- Output ONLY valid JSON. No markdown fences, no commentary, no explanation.
-- "grid" must be a 2D array of 0 (open), 1 (wall), or 2 (obstacle).
-- dimensions.rows/cols MUST match the grid array's actual shape.
-- start and goal MUST be on open (0) cells, and MUST be reachable from one
-  another through open cells only.
-- Difficulty "{difficulty}" determines size and complexity:
-  - easy: 6-8 per side, few dead ends, mostly direct paths.
-  - medium: 10-14 per side, several branching dead ends.
-  - hard: 16-20 per side, many dead ends, longer forced detours.
-- Interpret the theme from the user's prompt (maze / warehouse / rescue /
-  other) and set arenaType and obstacles accordingly (e.g., warehouse →
-  obstacle type "shelf" in aisles; rescue → obstacle type "hazard").
-- Set metadata.generatedFromPrompt to the user's original text verbatim.
+  // Strategy state
+  strategy: null,                 // strategy object (4.2) or null
+  strategyStatus: 'idle',         // 'idle' | 'loading' | 'ready' | 'invalid' | 'error'
+  strategyError: null,            // validationMessage, if invalid
 
-User prompt: "{user_prompt}"
-Difficulty: "{difficulty}"
-```
-
-Include one compact example JSON (a 6×6 easy maze) directly in the system
-prompt — this reduces malformed output more reliably than prose alone. Use
-low temperature (0–0.3): this is structured generation, not creative writing.
-
-### 5.2 Custom strategy interpretation
-
-```
-You convert a user's natural-language robot-navigation strategy into a
-structured rule list as STRICT JSON matching this schema: {paste the 4.2
-schema above}.
-
-Rules:
-- Output ONLY valid JSON, no commentary.
-- Each rule has: priority (lower = evaluated first), condition, action.
-- Allowed conditions: wall_on_left_is_open, wall_on_right_is_open,
-  front_is_open, front_is_goal, cell_visited, dead_end, default.
-- Allowed actions: move_forward, turn_left, turn_right, turn_around,
-  move_to_unvisited_neighbor, backtrack.
-- If the user's instructions are ambiguous, incomplete, or self-contradictory,
-  set "valid": false and write a short, specific, plain-language
-  "validationMessage" explaining exactly what's unclear and what you need.
-  Do NOT guess or silently resolve conflicts.
-- If valid, set "valid": true and "validationMessage": null.
-
-User's strategy description: "{user_description}"
+  // Simulation state
+  trace: null,                    // SimulationTrace (4.3) or null
+  simStatus: 'idle',              // 'idle' | 'running' | 'paused' | 'complete'
+  currentStepIndex: 0,
+  speed: 1,                       // playback multiplier
+}
 ```
 
-Keep a rehearsed "bad" example ready for the demo (e.g., "turn left if
-possible, otherwise turn left" — a vacuous contradiction).
+This is deliberately flat and serializable — every field is a primitive or
+one of the three contracts above. For the whole 60-minute build, `arena` and
+`trace` come from your two fixture files, not from a real function call.
+Wiring in the real calls happens together at integration time.
 
-**Defensive parsing, regardless of prompt compliance:** strip markdown code
-fences before `JSON.parse` — models frequently wrap output in ```json fences
-despite instructions. Never trust prompt compliance alone for structural
-guarantees; `arenaSchema.js` / `strategySchema.js` are the real safety net.
+## 6. Rendering pipeline (what each component actually does)
 
-## 6. Explicitly out of scope for this track
+1. `ArenaRenderer` reads `arena` from context, renders a CSS Grid sized from
+   `dimensions`.
+2. Each `grid[row][col]` value maps to a CSS class: `0 → .cell-open`,
+   `1 → .cell-wall`, `2 → .cell-obstacle` (obstacle styling driven by
+   `arenaType`).
+3. `start` and `goal` cells get additional overlay classes (`.cell-start`,
+   `.cell-goal`) on top of their base type.
+4. `RobotSprite` is absolutely positioned over the grid, computing
+   `transform: translate(x, y)` from `row/col × cellSize`. A CSS transition
+   on `transform` gives smooth movement between steps.
+5. Animation stepping is a simple interval-driven index increment through
+   `trace.path`, speed-controlled by `SimulationControls`. **No
+   recomputation happens during animation** — it's pure playback of an
+   already-computed trace.
+6. *(Stretch only)* shading `visitedOrder` cells up to the current step with
+   a low-opacity overlay to visualize exploration.
 
-Anything touching React, CSS, DOM, or animation timing. If you find yourself
-about to write a component, stop — that's Fibanshu's file.
+## 7. Explicitly out of scope for this track
 
-## 7. Definition of done (before you hand off to integration)
+Anything touching pathfinding, the AI provider, or JSON schema validation.
+If you find yourself about to write a BFS loop or an LLM prompt, stop —
+that's Chinmay's file.
 
-- [ ] `mockGenerator.js` produces schema-valid JSON for all three difficulties, zero network calls.
-- [ ] `arenaSchema.js` rejects malformed shape AND unreachable start→goal, and repairs via the mock generator.
-- [ ] BFS and DFS both export `solve(arena) → SimulationTrace` and produce visibly different traces on the same arena.
-- [ ] `simulationEngine.run(arena, strategy)` correctly dispatches built-in vs. custom.
-- [ ] `strategyInterpreter.js` has a hard step cap and always terminates.
-- [ ] `aiService.js` calls the real AI provider for both capabilities, with fence-stripping and silent fallback to `mockGenerator.js` on any failure.
-- [ ] Everything above runs and is testable from plain `node` scripts — no React required.
+## 8. Definition of done (before you hand off to integration)
+
+- [ ] `SimulationContext` holds the exact shape in Section 5, wired to your two fixture files on load.
+- [ ] Prompt input + difficulty selector are interactive and update context (even though they don't trigger a real call yet).
+- [ ] `ArenaRenderer` correctly draws the fixture arena — walls, open cells, start, goal all visually distinct.
+- [ ] Algorithm cards are clickable and set `strategy` in context with no AI call.
+- [ ] `RobotSprite` animates smoothly along the fixture trace's `path`, with working Play/Pause/Reset and a speed control.
+- [ ] `StatsPanel` renders the fixture trace's `stats`.
+- [ ] `CustomStrategyInput` has a working "invalid strategy" state that shows a `validationMessage` and blocks simulation start (you can hardcode a fake invalid response to test this — no real AI call needed yet).
+- [ ] No console errors on a full click-through using only fixture data.

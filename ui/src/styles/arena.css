@@ -1,0 +1,125 @@
+/* =============================================
+   ARENA GRID STYLES
+   ============================================= */
+
+.arena-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.arena-grid {
+  display: grid;
+  position: relative;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-strong);
+  /* Max size to keep it well within the viewport */
+  max-width: min(520px, 80vw);
+  max-height: min(520px, 60vh);
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.arena-cell {
+  position: relative;
+  transition: background 0.3s ease;
+}
+
+/* ── Base cell types ── */
+.cell-open {
+  background: var(--cell-open);
+}
+
+.cell-wall {
+  background: var(--cell-wall);
+  border: 1px solid var(--cell-wall-border);
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.cell-obstacle {
+  background: var(--cell-obstacle);
+  border: 1px solid var(--border-default);
+}
+
+/* ── Special cells ── */
+.cell-start::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--cell-start);
+  box-shadow: 0 0 8px var(--cell-start);
+  opacity: 0.9;
+}
+
+.cell-goal::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 4px;
+  background: var(--cell-goal);
+  box-shadow: 0 0 10px var(--cell-goal);
+  opacity: 0.85;
+  animation: pulse-goal 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-goal {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.85); }
+}
+
+/* ── Visited cells (exploration shading) ── */
+.cell-visited {
+  background: var(--cell-visited) !important;
+}
+
+.cell-visited::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cell-visited);
+}
+
+/* ── Path cells ── */
+.cell-on-path::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cell-path);
+}
+
+/* ── Robot Sprite ── */
+.robot-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.robot-inner {
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background: var(--robot-color);
+  box-shadow: 0 0 14px var(--robot-glow), 0 0 28px var(--robot-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  animation: robot-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes robot-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 14px var(--robot-glow); }
+  50% { transform: scale(1.1); box-shadow: 0 0 22px var(--robot-glow), 0 0 40px var(--robot-glow); }
+}
