@@ -1,42 +1,41 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
-
-const FAKE_VALID = {
-  type: 'custom', algorithm: null, description: '',
-  rules: [
-    { priority: 1, condition: 'wall_on_left_is_open', action: 'turn_left' },
-    { priority: 2, condition: 'front_is_open', action: 'move_forward' },
-    { priority: 3, condition: 'default', action: 'turn_right' },
-  ],
-  valid: true, validationMessage: null,
-};
-
-const FAKE_INVALID = {
-  type: 'custom', algorithm: null, description: '', rules: [],
-  valid: false,
-  validationMessage: 'Rule 1 and Rule 2 conflict: both trigger when the front is open with left open. Clarify priority.',
-};
+import { interpretStrategy } from '../../services/aiService';
+import { run as runSimulation } from '../../engine/simulationEngine';
 
 export default function CustomStrategyInput() {
   const { state, dispatch } = useSimulation();
-  const { strategyStatus, strategyError } = state;
+  const { strategyStatus, strategyError, arena } = state;
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleInterpret = () => {
+  const handleInterpret = async () => {
     if (!text.trim()) return;
     setLoading(true);
     dispatch({ type: 'SET_STRATEGY_STATUS', payload: 'loading' });
-    setTimeout(() => {
-      const isInvalid = text.toLowerCase().split('left').length - 1 >= 2;
-      const result = isInvalid ? FAKE_INVALID : FAKE_VALID;
+
+    try {
+      const result = await interpretStrategy(text, arena);
+
       if (result.valid) {
         dispatch({ type: 'SET_STRATEGY', payload: result });
+        // Immediately compute the trace for the custom strategy
+        if (arena) {
+          try {
+            const trace = runSimulation(arena, result);
+            dispatch({ type: 'SET_TRACE', payload: trace });
+          } catch (err) {
+            console.error('Failed to compute trace:', err);
+          }
+        }
       } else {
         dispatch({ type: 'SET_STRATEGY_ERROR', payload: result.validationMessage });
       }
+    } catch (err) {
+      dispatch({ type: 'SET_STRATEGY_ERROR', payload: err.message || 'Failed to interpret strategy.' });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   const isBlocked = strategyStatus === 'invalid';
@@ -65,15 +64,11 @@ export default function CustomStrategyInput() {
       <button
         className="btn btn-primary"
         style={{ width: '100%' }}
-        disabled={!text.trim() || loading}
+        disabled={!text.trim() || loading || !arena}
         onClick={handleInterpret}
       >
         {loading ? 'Interpreting…' : 'Interpret Strategy'}
       </button>
-
-      <p style={{ fontSize: '0.62rem', color: 'var(--text-muted)', marginTop: 7, lineHeight: 1.5 }}>
-        Mention "left" twice to trigger the invalid-strategy state.
-      </p>
     </div>
   );
 }

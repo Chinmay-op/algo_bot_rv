@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useReducer } from 'react';
-import arenaFixture from '../fixtures/sampleArenaEasy.json';
-import traceFixture from '../fixtures/sampleTrace.json';
 
 // ─── Initial State ──────────────────────────────────────────────
 const initialState = {
@@ -9,8 +7,8 @@ const initialState = {
   difficulty: 'easy',
 
   // Arena
-  arena: arenaFixture,
-  arenaStatus: 'ready', // 'idle' | 'loading' | 'ready' | 'error'
+  arena: null,
+  arenaStatus: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
   arenaError: null,
 
   // Strategy
@@ -19,7 +17,7 @@ const initialState = {
   strategyError: null,
 
   // Simulation
-  trace: traceFixture,
+  trace: null,
   simStatus: 'idle', // 'idle' | 'running' | 'paused' | 'complete'
   currentStepIndex: 0,
   speed: 1, // playback multiplier

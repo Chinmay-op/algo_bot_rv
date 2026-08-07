@@ -1,24 +1,30 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
-import arenaFixture from '../../fixtures/sampleArenaEasy.json';
-import traceFixture from '../../fixtures/sampleTrace.json';
+import { generateArena } from '../../services/aiService';
 
 const CHIPS = ['Maze with dead ends', 'Warehouse layout', 'Rescue mission', 'Hard labyrinth'];
 
 export default function PromptInput() {
   const { state, dispatch } = useSimulation();
-  const { prompt, arenaStatus } = state;
+  const { prompt, difficulty, arenaStatus } = state;
   const [loading, setLoading] = useState(false);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (!prompt.trim()) return;
     setLoading(true);
     dispatch({ type: 'SET_ARENA_STATUS', payload: 'loading' });
-    setTimeout(() => {
-      dispatch({ type: 'SET_ARENA', payload: arenaFixture });
-      dispatch({ type: 'SET_TRACE', payload: traceFixture });
+
+    try {
+      const arena = await generateArena(prompt, difficulty);
+      dispatch({ type: 'SET_ARENA', payload: arena });
+      // Clear any previous trace — user must pick a strategy for the new arena
+      dispatch({ type: 'SET_TRACE', payload: null });
+      dispatch({ type: 'SET_STRATEGY', payload: null });
+    } catch (err) {
+      dispatch({ type: 'SET_ARENA_ERROR', payload: err.message || 'Failed to generate arena.' });
+    } finally {
       setLoading(false);
-    }, 1200);
+    }
   };
 
   return (

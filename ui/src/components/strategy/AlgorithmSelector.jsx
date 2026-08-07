@@ -1,17 +1,28 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { algorithmCatalog } from '../../config/algorithmCatalog';
+import { run as runSimulation } from '../../engine/simulationEngine';
 import CustomStrategyInput from './CustomStrategyInput';
 
 export default function AlgorithmSelector() {
   const { state, dispatch } = useSimulation();
-  const { strategy } = state;
+  const { strategy, arena } = state;
   const [tab, setTab] = useState('builtin');
 
   const setAlgo = (algo) => {
     if (algo.comingSoon) return;
-    dispatch({ type: 'SET_STRATEGY', payload: { type: 'built-in', algorithm: algo.id } });
-    dispatch({ type: 'RESET_SIM' });
+    const newStrategy = { type: 'built-in', algorithm: algo.id };
+    dispatch({ type: 'SET_STRATEGY', payload: newStrategy });
+
+    // Immediately compute the trace for the selected algorithm
+    if (arena) {
+      try {
+        const trace = runSimulation(arena, newStrategy);
+        dispatch({ type: 'SET_TRACE', payload: trace });
+      } catch (err) {
+        console.error('Failed to compute trace:', err);
+      }
+    }
   };
 
   return (

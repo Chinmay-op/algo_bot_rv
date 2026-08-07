@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+dist/
+build/
+ui/node_modules/
+ui/dist/
+ui/build/

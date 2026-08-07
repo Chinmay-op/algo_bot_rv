@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "path": [
+    { "row": 0, "col": 0 }, { "row": 0, "col": 1 }, { "row": 1, "col": 1 },
+    { "row": 2, "col": 1 }, { "row": 2, "col": 2 }, { "row": 2, "col": 3 },
+    { "row": 1, "col": 3 }, { "row": 0, "col": 3 }, { "row": 0, "col": 4 },
+    { "row": 0, "col": 5 }, { "row": 1, "col": 5 }, { "row": 2, "col": 5 },
+    { "row": 3, "col": 5 }, { "row": 4, "col": 5 }, { "row": 5, "col": 5 }
+  ],
+  "visitedOrder": [
+    { "row": 0, "col": 0 }, { "row": 0, "col": 1 }, { "row": 1, "col": 1 },
+    { "row": 2, "col": 1 }, { "row": 2, "col": 0 }, { "row": 2, "col": 2 },
+    { "row": 2, "col": 3 }, { "row": 1, "col": 3 }, { "row": 0, "col": 3 },
+    { "row": 0, "col": 4 }, { "row": 0, "col": 5 }, { "row": 1, "col": 5 },
+    { "row": 2, "col": 5 }, { "row": 3, "col": 5 }, { "row": 4, "col": 5 },
+    { "row": 5, "col": 5 }
+  ],
+  "stats": {
+    "stepsTaken": 14,
+    "cellsExplored": 16,
+    "pathLength": 15,
+    "success": true,
+    "algorithmOrStrategyUsed": "bfs",
+    "elapsedSimTimeMs": 3000
+  }
+}
