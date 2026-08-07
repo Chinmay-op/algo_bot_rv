@@ -32,13 +32,13 @@ export default function AlgorithmSelector() {
           className={`tab-btn ${tab === 'builtin' ? 'active' : ''}`}
           onClick={() => setTab('builtin')}
         >
-          Built-in
+          STANDARD
         </button>
         <button
           className={`tab-btn ${tab === 'custom' ? 'active' : ''}`}
           onClick={() => setTab('custom')}
         >
-          Custom
+          OVERRIDE
         </button>
       </div>
 

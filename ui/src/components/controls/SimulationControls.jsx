@@ -49,53 +49,41 @@ export default function SimulationControls() {
   return (
     <footer className="playbar">
       {/* Transport */}
-      <div className="playbar-controls">
-        <button className="play-btn play-btn-primary" onClick={play} disabled={!canPlay} title="Play">
-          <IconPlay />
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <button className="btn btn-primary" onClick={play} disabled={!canPlay}>
+          <IconPlay /> {trace ? 'EXECUTE' : 'AWAITING PROTOCOL...'}
         </button>
-        <button className="play-btn play-btn-secondary" onClick={pause} disabled={!canPause} title="Pause">
-          <IconPause />
+        <button className="btn btn-secondary" onClick={pause} disabled={!canPause}>
+          <IconPause /> HALT
         </button>
-        <button className="play-btn play-btn-secondary" onClick={reset} disabled={!trace} title="Reset">
-          <IconReset />
+        <button className="btn btn-secondary" onClick={reset} disabled={!trace}>
+          <IconReset /> RECALIBRATE
         </button>
       </div>
-
-      <div className="playbar-divider" />
 
       {/* Scrub bar + meta */}
-      <div className="playbar-progress">
-        <div className="playbar-track">
-          <div className="playbar-fill" style={{ width: `${pct}%` }} />
+      <div style={{ flex: 1, margin: '0 24px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <span>PROGRESS: STEP {currentStepIndex} / {totalSteps}</span>
+          {simStatus === 'complete' && <span style={{ color: 'var(--accent)' }}>SIMULATION COMPLETE</span>}
+          {strategyInvalid && <span style={{ color: 'var(--error)' }}>⚠ INVALID STRATEGY</span>}
         </div>
-        <div className="playbar-meta">
-          <span className="playbar-step">
-            Step {currentStepIndex} / {totalSteps}
-          </span>
-          {simStatus === 'complete' && (
-            <span className="playbar-status">Simulation complete</span>
-          )}
-          {strategyInvalid && (
-            <span className="strategy-warning">
-              <div className="error-dot" />
-              Invalid strategy — resolve before playback
-            </span>
-          )}
+        <div style={{ height: '8px', background: 'var(--bg-base)', border: '1px solid var(--border-strong)', width: '100%' }}>
+          <div style={{ height: '100%', background: 'var(--accent)', width: `${pct}%`, transition: 'width 0.2s' }} />
         </div>
       </div>
 
-      <div className="playbar-divider" />
-
       {/* Speed */}
-      <div className="speed-group">
-        <span className="speed-label">Speed</span>
+      <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginRight: '8px' }}>RATE:</span>
         {[0.5, 1, 2, 4].map(s => (
           <button
             key={s}
-            className={`speed-btn ${speed === s ? 'active' : ''}`}
+            className={`btn ${speed === s ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ padding: '0 8px', height: '32px', minWidth: '40px' }}
             onClick={() => dispatch({ type: 'SET_SPEED', payload: s })}
           >
-            {s}x
+            {s}X
           </button>
         ))}
       </div>

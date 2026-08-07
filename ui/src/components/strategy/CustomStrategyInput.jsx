@@ -45,7 +45,7 @@ export default function CustomStrategyInput() {
       <textarea
         className="input"
         rows={4}
-        placeholder={'Describe your strategy in plain English…\ne.g. "Keep your left hand on the wall"'}
+        placeholder={'ENTER PROTOCOL DIRECTIVES...\ne.g. "ALWAYS KEEP LEFT WALL"'}
         value={text}
         onChange={e => {
           setText(e.target.value);
@@ -55,9 +55,12 @@ export default function CustomStrategyInput() {
       />
 
       {isBlocked && strategyError && (
-        <div className="error-strip" style={{ marginBottom: 8 }}>
-          <div className="error-dot" />
-          <span>{strategyError}</span>
+        <div className="error-banner" style={{ marginBottom: 8, padding: 8 }}>
+          <div className="error-icon">⚠</div>
+          <div>
+            <div className="error-title">PROTOCOL REJECTED</div>
+            <div className="error-msg">{strategyError}</div>
+          </div>
         </div>
       )}
 
@@ -67,7 +70,7 @@ export default function CustomStrategyInput() {
         disabled={!text.trim() || loading || !arena}
         onClick={handleInterpret}
       >
-        {loading ? 'Interpreting…' : 'Interpret Strategy'}
+        {loading ? 'PROCESSING...' : 'TRANSMIT DIRECTIVE'}
       </button>
     </div>
   );

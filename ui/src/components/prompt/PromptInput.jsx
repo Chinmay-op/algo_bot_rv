@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { generateArena } from '../../services/aiService';
-
-const CHIPS = ['Maze with dead ends', 'Warehouse layout', 'Rescue mission', 'Hard labyrinth'];
+import { run as runSimulation } from '../../engine/simulationEngine';
 
 export default function PromptInput() {
   const { state, dispatch } = useSimulation();
-  const { prompt, difficulty, arenaStatus } = state;
+  const { prompt, difficulty, arenaStatus, strategy } = state;
   const [loading, setLoading] = useState(false);
 
   const handleGenerate = async () => {
@@ -17,9 +16,19 @@ export default function PromptInput() {
     try {
       const arena = await generateArena(prompt, difficulty);
       dispatch({ type: 'SET_ARENA', payload: arena });
-      // Clear any previous trace — user must pick a strategy for the new arena
-      dispatch({ type: 'SET_TRACE', payload: null });
-      dispatch({ type: 'SET_STRATEGY', payload: null });
+      
+      // If a strategy is already selected, re-run it on the new arena
+      if (strategy && strategy.type === 'built-in') {
+        try {
+          const trace = runSimulation(arena, strategy);
+          dispatch({ type: 'SET_TRACE', payload: trace });
+        } catch (err) {
+          console.error(err);
+          dispatch({ type: 'SET_TRACE', payload: null });
+        }
+      } else {
+        dispatch({ type: 'SET_TRACE', payload: null });
+      }
     } catch (err) {
       dispatch({ type: 'SET_ARENA_ERROR', payload: err.message || 'Failed to generate arena.' });
     } finally {
@@ -29,26 +38,15 @@ export default function PromptInput() {
 
   return (
     <div className="topbar-prompt">
+      <span style={{color: 'var(--accent)', fontWeight: 'bold'}}>{'>'}</span>
       <input
         className="topbar-input"
         type="text"
-        placeholder="Describe an arena… e.g. 'warehouse with narrow aisles'"
+        placeholder="ENTER SECTOR PARAMETERS..."
         value={prompt}
         onChange={e => dispatch({ type: 'SET_PROMPT', payload: e.target.value })}
         onKeyDown={e => e.key === 'Enter' && handleGenerate()}
       />
-
-      <div className="topbar-chips">
-        {CHIPS.map(chip => (
-          <button
-            key={chip}
-            className="chip"
-            onClick={() => dispatch({ type: 'SET_PROMPT', payload: chip })}
-          >
-            {chip}
-          </button>
-        ))}
-      </div>
 
       <div className="topbar-actions">
         <button
@@ -56,7 +54,7 @@ export default function PromptInput() {
           disabled={!prompt.trim() || loading}
           onClick={handleGenerate}
         >
-          {loading ? 'Generating…' : 'Generate'}
+          {loading ? 'PLOTTING...' : 'INITIALIZE'}
         </button>
       </div>
     </div>

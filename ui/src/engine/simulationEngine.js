@@ -7,11 +7,15 @@
 
 import { solve as solveBfs } from './algorithms/bfs.js';
 import { solve as solveDfs } from './algorithms/dfs.js';
+import { solve as solveAstar } from './algorithms/astar.js';
+import { solve as solveDijkstra } from './algorithms/dijkstra.js';
 import { run as runInterpreter } from './strategyInterpreter.js';
 
 const ALGORITHMS = {
   bfs: solveBfs,
   dfs: solveDfs,
+  astar: solveAstar,
+  dijkstra: solveDijkstra,
 };
 
 /**

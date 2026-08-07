@@ -15,57 +15,47 @@ import ErrorBanner from './components/shared/ErrorBanner';
 
 function AppInner() {
   const { state } = useSimulation();
-  const { currentTheme, arenaStatus, arenaError, strategyStatus } = state;
+  const { arenaStatus, arenaError, strategyStatus } = state;
 
   return (
-    <div className={`app-shell theme-${currentTheme}`}>
+    <div className={`app-shell`}>
 
       {/* ── TOPBAR ── */}
       <header className="topbar">
         <div className="topbar-brand">
-          <div className="brand-mark">
-            {Array.from({ length: 9 }).map((_, i) => <span key={i} />)}
-          </div>
-          <span className="brand-name"><em>Nav</em>Sim</span>
+          <div className="brand-mark"></div>
+          <span className="brand-name">NAVSIM_SYS</span>
         </div>
 
         <PromptInput />
       </header>
 
-      {/* ── LEFT RAIL ── */}
+      {/* ── LEFT RAIL (Command Terminal) ── */}
       <aside className="left-rail">
         <div className="rail-section">
-          <div className="rail-label">Difficulty</div>
+          <div className="rail-label">PARAMETER: DIFFICULTY</div>
           <DifficultySelector />
         </div>
 
-        <div className="rail-section" style={{ flex: 1 }}>
-          <div className="rail-label">Strategy</div>
+        <div className="rail-section">
+          <div className="rail-label">PARAMETER: STRATEGY</div>
           <AlgorithmSelector />
-          <CustomStrategyInput />
+        </div>
+
+        <div className="rail-section" style={{ flex: 1 }}>
+          <div className="rail-label">TELEMETRY</div>
+          <StatsPanel />
         </div>
       </aside>
 
-      {/* ── ARENA ── */}
+      {/* ── ARENA (Tactical Display) ── */}
       <main className="arena-zone">
-        {arenaStatus === 'loading' && <LoadingIndicator message="Generating arena…" />}
+        {arenaStatus === 'loading' && <LoadingIndicator message="PLOTTING SECTOR…" />}
         {arenaStatus === 'error' && <ErrorBanner message={arenaError} />}
         <ArenaRenderer />
       </main>
 
-      {/* ── RIGHT RAIL ── */}
-      <aside className="right-rail">
-        <div className="rail-section">
-          <div className="rail-label">Trace Stats</div>
-          <StatsPanel />
-        </div>
-        <div className="rail-section">
-          <div className="rail-label">Theme</div>
-          <ThemeSelector />
-        </div>
-      </aside>
-
-      {/* ── PLAYBAR ── */}
+      {/* ── PLAYBAR (Control Deck) ── */}
       <SimulationControls />
     </div>
   );

@@ -18,7 +18,7 @@ export default function StatsPanel() {
   ];
 
   return (
-    <div className="stats-grid">
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
       {rows.map(r => (
         <div key={r.label} className="stat-item">
           <div className="stat-label">{r.label}</div>

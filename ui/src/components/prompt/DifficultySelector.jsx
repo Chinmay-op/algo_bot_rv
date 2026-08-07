@@ -8,15 +8,16 @@ export default function DifficultySelector() {
   const { difficulty } = state;
 
   return (
-    <div className="difficulty-group">
+    <div style={{ display: 'flex', gap: '8px' }}>
       {LEVELS.map(level => (
         <button
           key={level}
-          className={`difficulty-btn ${difficulty === level ? 'active' : ''}`}
+          className={`btn ${difficulty === level ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ flex: 1, padding: '0 8px', height: '36px', fontSize: '0.8rem' }}
           data-level={level}
           onClick={() => dispatch({ type: 'SET_DIFFICULTY', payload: level })}
         >
-          {level.charAt(0).toUpperCase() + level.slice(1)}
+          {level.toUpperCase()}
         </button>
       ))}
     </div>

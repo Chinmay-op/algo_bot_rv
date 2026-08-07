@@ -25,7 +25,6 @@ export const algorithmCatalog = [
     description: 'Uses a heuristic to intelligently guess the best direction.',
     bestFor: 'Fastest optimal path in large arenas.',
     why: 'Most efficient — looks "smart" compared to BFS or DFS.',
-    comingSoon: true,
   },
   {
     id: 'dijkstra',
@@ -35,6 +34,5 @@ export const algorithmCatalog = [
     description: 'Explores by cost, handling weighted paths.',
     bestFor: 'Weighted grids (future support for terrain costs).',
     why: 'Pedagogically useful contrast to A* — same result but explores more.',
-    comingSoon: true,
   },
 ];
